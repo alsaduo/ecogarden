@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECO GARDEN - Architects of Nature</title>
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Montserrat', 'sans-serif'],
+              display: ['Anton', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                dark: '#022c22',      // Very dark green (almost black)
+                primary: '#15803d',   // Emerald Green
+                light: '#22c55e',     // Bright Green
+                accent: '#bef264',    // Lime Green (Neon)
+                text: '#ecfccb',      // Very light lime
+              }
+            },
+            animation: {
+              'float': 'float 8s ease-in-out infinite',
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'fade-in': 'fadeIn 0.5s ease-out forwards',
+              'slide-up': 'slideUp 0.5s ease-out forwards',
+              'zoom-in': 'zoomIn 0.5s ease-out forwards',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { transform: 'translateY(20px)', opacity: '0' },
+                '100%': { transform: 'translateY(0)', opacity: '1' },
+              },
+              zoomIn: {
+                '0%': { transform: 'scale(1.1)', opacity: '0' },
+                '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                '50%': { transform: 'translateY(-20px) rotate(5deg)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&family=Anton&display=swap" rel="stylesheet">
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Import Map -->
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react-dom/client": "https://aistudiocdn.com/react-dom@^19.2.1/client",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.559.0",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+
+    <style>
+      body {
+        background-color: #022c22;
+        color: white;
+        overflow-x: hidden;
+      }
+      h1, h2, h3, .font-display {
+        font-family: 'Anton', sans-serif;
+        letter-spacing: 1px;
+      }
+      .glass-panel {
+        background: rgba(2, 44, 34, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+      }
+      .neon-glow {
+        box-shadow: 0 0 20px rgba(190, 242, 100, 0.3);
+      }
+      /* Custom Scrollbar for stylish lists */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #022c22; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #15803d; 
+        border-radius: 10px;
+      }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module" data-presets="react,typescript">
+      import React, { useState, useEffect } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { Sprout, Scissors, Shovel, MapPin, Phone, Menu, X, Check, Star, ArrowRight, Droplets, Sun, Wind, Award, Calculator, Calendar, ArrowUpRight } from 'lucide-react';
+
+      // --- COMPONENTS ---
+
+      // Quote Simulator Modal (The Core Interactive Feature)
+      const QuoteSimulator = ({ isOpen, onClose }) => {
+        const [step, setStep] = useState(0);
+        const [answers, setAnswers] = useState({});
+        const [isCalculating, setIsCalculating] = useState(false);
+
+        if (!isOpen) return null;
+
+        const questions = [
+            {
+                id: 'service',
+                title: "Que souhaitez-vous faire ?",
+                options: [
+                    { label: "Entretien (Tonte/Taille)", icon: <Scissors className="w-6 h-6"/>, priceBase: 100 },
+                    { label: "Création de Jardin", icon: <Sprout className="w-6 h-6"/>, priceBase: 500 },
+                    { label: "Nettoyage Complet", icon: <Wind className="w-6 h-6"/>, priceBase: 200 }
+                ]
+            },
+            {
+                id: 'surface',
+                title: "Quelle est la surface ?",
+                options: [
+                    { label: "Petit (< 100m²)", multiplier: 1 },
+                    { label: "Moyen (100-500m²)", multiplier: 2 },
+                    { label: "Grand (> 500m²)", multiplier: 4 }
+                ]
+            }
+        ];
+
+        const handleAnswer = (key, value, data) => {
+            setAnswers({...answers, [key]: data});
+            if (step < questions.length - 1) {
+                setStep(step + 1);
+            } else {
+                setIsCalculating(true);
+                setTimeout(() => setIsCalculating(false), 2000); // Fake calculation delay
+                setStep(step + 1);
+            }
+        };
+
+        const reset = () => {
+            setStep(0);
+            setAnswers({});
+            onClose();
+        };
+
+        // Fake price calculation
+        const price = answers.service?.priceBase * (answers.surface?.multiplier || 1);
+
+        return (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-fade-in">
+                <div className="w-full max-w-lg bg-[#051a0a] border border-brand-primary rounded-2xl p-8 relative shadow-[0_0_60px_rgba(34,197,94,0.2)]">
+                    <button onClick={reset} className="absolute top-4 right-4 text-brand-primary hover:text-white transition"><X /></button>
+
+                    {/* Progress Bar */}
+                    <div className="w-full h-1 bg-gray-800 rounded-full mb-8">
+                        <div className="h-full bg-brand-accent transition-all duration-500" style={{ width: `${((step + 1) / (questions.length + 1)) * 100}%` }}></div>
+                    </div>
+
+                    {isCalculating ? (
+                        <div className="text-center py-12">
+                            <div className="inline-block animate-spin mb-4 text-brand-accent"><Sprout className="w-12 h-12" /></div>
+                            <h3 className="text-2xl font-display text-white">Analyse de votre jardin...</h3>
+                            <p className="text-brand-primary">Calcul des ressources nécessaires</p>
+                        </div>
+                    ) : step < questions.length ? (
+                        <div className="animate-slide-up">
+                            <h3 className="text-3xl font-display text-white mb-8">{questions[step].title}</h3>
+                            <div className="grid gap-4">
+                                {questions[step].options.map((opt, idx) => (
+                                    <button 
+                                        key={idx}
+                                        onClick={() => handleAnswer(questions[step].id, opt.label, opt)}
+                                        className="flex items-center gap-4 p-4 border border-brand-primary/30 rounded-xl hover:bg-brand-primary hover:border-brand-accent group transition-all text-left"
+                                    >
+                                        <div className="bg-brand-dark p-2 rounded-full text-brand-accent group-hover:bg-white group-hover:text-brand-dark transition">
+                                            {opt.icon || <Check className="w-4 h-4"/>}
+                                        </div>
+                                        <span className="font-bold text-lg text-white">{opt.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="text-center animate-slide-up">
+                            <div className="mb-6 inline-block p-4 bg-brand-primary/20 rounded-full border border-brand-accent/50">
+                                <Award className="w-12 h-12 text-brand-accent" />
+                            </div>
+                            <h3 className="text-xl text-gray-400 mb-2">Estimation de votre projet</h3>
+                            <div className="text-6xl font-display text-white mb-6">
+                                {price}€<span className="text-xl text-brand-primary">*</span>
+                            </div>
+                            
+                            <div className="bg-brand-dark/50 border border-brand-primary/30 p-6 rounded-xl mb-6">
+                                <h4 className="text-brand-accent font-bold uppercase tracking-widest text-sm mb-2">Note AlsaDuo</h4>
+                                <p className="text-gray-300 text-sm leading-relaxed">
+                                    Ceci est un <strong>site de démonstration</strong>. Ce prix est généré automatiquement pour l'exemple. 
+                                    L'équipe <strong>AlsaDuo</strong> a conçu cette interface pour montrer comment nous pouvons digitaliser votre activité artisanale.
+                                </p>
+                            </div>
+
+                            <button onClick={reset} className="bg-brand-accent text-brand-dark font-black py-4 px-8 rounded-full uppercase w-full hover:bg-white transition">
+                                Retour au site
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    // Generic Info Popup (for other buttons)
+      const InfoPopup = ({ isOpen, onClose }) => {
+        if (!isOpen) return null;
+        return (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+            <div className="bg-[#022c22] border-2 border-brand-accent/30 rounded-xl p-8 max-w-md w-full relative shadow-[0_0_50px_rgba(34,197,94,0.3)] animate-fade-in">
+              <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition"><X className="w-6 h-6" /></button>
+              <div className="text-center space-y-6">
+                <div className="inline-block p-4 bg-gradient-to-br from-brand-primary to-black rounded-full mb-2 border border-brand-light shadow-lg">
+                   <Sprout className="w-10 h-10 text-brand-accent" />
+                </div>
+                <div>
+                  <h3 className="text-3xl font-display text-white uppercase tracking-wider mb-2">ALSA<span className="text-brand-light">DUO</span></h3>
+                  <div className="text-xs font-bold text-brand-primary uppercase tracking-[0.3em]">Web Design</div>
+                </div>
+                <div className="h-0.5 w-16 bg-brand-accent mx-auto rounded-full opacity-50"></div>
+                <p className="text-gray-200 font-sans leading-relaxed text-sm">
+                  Ceci est une <strong>vitrine technologique</strong>. Aucune prestation de jardinage n'est réellement proposée.
+                </p>
+                <button onClick={onClose} className="bg-brand-accent text-brand-dark font-black py-3 px-6 rounded hover:bg-white transition uppercase tracking-widest text-sm w-full">Compris</button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // Navbar
+      const Navbar = ({ onOpenQuote, onAction }) => {
+        const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+        return (
+          <header className="sticky top-0 z-50">
+            <nav className="glass-panel border-b-0 border-b-brand-primary/20">
+              <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+                
+                {/* Logo */}
+                <div onClick={onAction} className="text-2xl md:text-4xl font-display text-white select-none cursor-pointer flex items-center gap-2">
+                  <div className="bg-brand-accent text-brand-dark p-1 rounded"><Sprout className="w-6 h-6"/></div>
+                  <span>ECO<span className="text-brand-light">GARDEN</span></span>
+                </div>
+
+                {/* Desktop Links */}
+                <div className="hidden lg:flex items-center gap-8 font-bold text-sm tracking-widest text-white uppercase font-sans">
+                  <a href="#services" className="hover:text-brand-accent transition">Services</a>
+                  <a href="#process" className="hover:text-brand-accent transition">Méthode</a>
+                  <a href="#expertise" className="hover:text-brand-accent transition">Expertise</a>
+                </div>
+
+                {/* CTA */}
+                <div className="flex items-center gap-4 text-white">
+                  <button onClick={onOpenQuote} className="bg-brand-primary hover:bg-brand-light text-white px-6 py-2 rounded-full font-black uppercase text-xs md:text-sm tracking-wide shadow-[0_0_15px_rgba(34,197,94,0.4)] transition transform hover:scale-105 flex items-center gap-2">
+                    <Calculator className="w-4 h-4"/>
+                    <span className="hidden md:inline">Devis Express</span>
+                    <span className="md:hidden">Devis</span>
+                  </button>
+                  <button className="lg:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                    <Menu className="w-8 h-8 text-brand-accent" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Mobile Menu */}
+              {isMenuOpen && (
+                <div className="lg:hidden bg-brand-dark text-white p-6 absolute w-full border-t border-brand-primary z-50">
+                   <div className="flex flex-col gap-6 font-black uppercase text-xl text-center">
+                      <a href="#services" onClick={() => setIsMenuOpen(false)}>Services</a>
+                      <a href="#process" onClick={() => setIsMenuOpen(false)}>Méthode</a>
+                      <button onClick={() => { setIsMenuOpen(false); onOpenQuote(); }} className="bg-brand-accent text-brand-dark py-3 rounded w-full">Faire un devis</button>
+                   </div>
+                </div>
+              )}
+            </nav>
+          </header>
+        );
+      };
+
+      // Hero
+      const Hero = ({ onOpenQuote }) => {
+        return (
+          <section className="relative bg-brand-dark overflow-hidden min-h-[90vh] flex items-center">
+            {/* Background Texture */}
+            <div className="absolute inset-0 bg-[url('bg_texture_nature.png')] opacity-10 bg-cover bg-center"></div>
+            
+            {/* Gradient Orb */}
+            <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-primary/20 rounded-full blur-[150px] -translate-y-1/2 translate-x-1/2"></div>
+            
+            <div className="container mx-auto px-4 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+              
+              <div className="space-y-8">
+                <div className="inline-flex items-center gap-2 border border-brand-accent/30 bg-brand-accent/10 rounded-full px-4 py-2 text-xs font-bold text-brand-accent uppercase tracking-widest">
+                  <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>
+                  <span>Disponibilité Immédiate</span>
+                </div>
+
+                <h1 className="text-6xl lg:text-9xl font-black text-white leading-[0.85] uppercase tracking-tight">
+                  NATURE <br/>
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-light to-brand-accent">ARCHITECTS</span>
+                </h1>
+                
+                <p className="text-xl text-gray-400 font-sans border-l-4 border-brand-accent pl-6 max-w-lg">
+                  Transformez votre extérieur en sanctuaire. Entretien de précision et création paysagère haut de gamme pour particuliers exigeants.
+                </p>
+
+                <div className="flex flex-wrap gap-4 pt-4">
+                  <button onClick={onOpenQuote} className="bg-white text-brand-dark text-lg font-black py-4 px-10 rounded-none hover:bg-brand-accent transition uppercase skew-x-[-10deg] group">
+                    <span className="block skew-x-[10deg] group-hover:translate-x-1 transition-transform">Estimer mon projet</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Floating Element */}
+              <div className="relative h-[500px] lg:h-[700px] w-full flex items-center justify-center pointer-events-none">
+                  <img 
+                    src="hero_leaf_floating.png" 
+                    alt="Feuille Flottante" 
+                    className="relative z-10 w-full max-w-xl object-contain animate-float drop-shadow-2xl filter brightness-110"
+                  />
+                  {/* Floating Cards */}
+                  <div className="absolute top-1/4 right-10 glass-panel p-4 rounded-xl animate-[float_6s_ease-in-out_infinite_delay-1000]">
+                      <Sun className="w-8 h-8 text-brand-accent mb-2" />
+                      <div className="text-white text-xs font-bold uppercase">Analyse<br/>Ensoleillement</div>
+                  </div>
+                  <div className="absolute bottom-1/4 left-0 glass-panel p-4 rounded-xl animate-[float_7s_ease-in-out_infinite_delay-500]">
+                      <Droplets className="w-8 h-8 text-blue-400 mb-2" />
+                      <div className="text-white text-xs font-bold uppercase">Gestion<br/>Hydrique</div>
+                  </div>
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      // Services (NEW Split Interactive Layout)
+      const Services = ({ onAction }) => {
+        const [activeService, setActiveService] = useState(0);
+
+        const servicesList = [
+            {
+                id: 0,
+                title: "Architecture Paysagère",
+                subtitle: "Conception 3D & Études",
+                desc: "Nous dessinons les lignes de votre futur jardin. Une approche architecturale mêlant volumes, perspectives et sélection végétale rigoureuse.",
+                image: "service_creation.png",
+                icon: <Sprout />
+            },
+            {
+                id: 1,
+                title: "Haute Couture Végétale",
+                subtitle: "Entretien d'Excellence",
+                desc: "Le détail fait la perfection. Tonte millimétrée, scarification des gazons et soins phytosanitaires biologiques pour un vert éclatant toute l'année.",
+                image: "service_lawn.png",
+                icon: <Scissors />
+            },
+            {
+                id: 2,
+                title: "Sculpture & Topiaire",
+                subtitle: "Taille & Élagage",
+                desc: "Vos arbres sont des œuvres d'art. Nos experts sculpteurs maîtrisent l'art topiaire et l'élagage raisonné pour sublimer la structure de vos végétaux.",
+                image: "service_hedge.png",
+                icon: <Shovel />
+            }
+        ];
+
+        return (
+          <section id="services" className="py-24 bg-[#011c15] relative overflow-hidden">
+             {/* Background Element */}
+             <div className="absolute top-0 right-0 w-1/2 h-full bg-brand-primary/5 -skew-x-12 z-0"></div>
+
+             <div className="container mx-auto px-4 relative z-10">
+                
+                <div className="mb-16">
+                   <h2 className="text-5xl md:text-7xl font-black text-white uppercase leading-none">Nos <br/><span className="text-brand-primary">Expertises</span></h2>
+                </div>
+
+                <div className="grid lg:grid-cols-12 gap-12 items-center">
+                    
+                    {/* LEFT: Service List */}
+                    <div className="lg:col-span-5 space-y-6">
+                        {servicesList.map((service, index) => (
+                            <div 
+                                key={index} 
+                                onMouseEnter={() => setActiveService(index)}
+                                onClick={() => setActiveService(index)}
+                                className={`group cursor-pointer p-6 rounded-2xl border transition-all duration-500 relative overflow-hidden ${
+                                    activeService === index 
+                                    ? 'bg-brand-primary/10 border-brand-accent/50' 
+                                    : 'bg-transparent border-transparent hover:bg-white/5'
+                                }`}
+                            >
+                                <div className="flex justify-between items-center relative z-10">
+                                    <div>
+                                        <h3 className={`text-2xl md:text-3xl font-display uppercase mb-1 transition-colors ${activeService === index ? 'text-white' : 'text-gray-500 group-hover:text-gray-300'}`}>
+                                            {service.title}
+                                        </h3>
+                                        <p className={`text-sm font-sans font-bold uppercase tracking-wider ${activeService === index ? 'text-brand-accent' : 'text-brand-primary/50'}`}>
+                                            {service.subtitle}
+                                        </p>
+                                    </div>
+                                    <div className={`transform transition-transform duration-300 ${activeService === index ? 'rotate-0 text-brand-accent' : '-rotate-45 text-gray-700'}`}>
+                                        <ArrowUpRight className="w-8 h-8" />
+                                    </div>
+                                </div>
+                                
+                                {/* Mobile/Tablet Description (visible only on small screens or active state) */}
+                                <div className={`mt-4 text-gray-400 text-sm leading-relaxed overflow-hidden transition-all duration-500 ${activeService === index ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0 lg:hidden'}`}>
+                                    {service.desc}
+                                    <div className="mt-4">
+                                        <button onClick={onAction} className="text-white text-xs font-black uppercase border-b border-brand-accent pb-1 hover:text-brand-accent transition">
+                                            En savoir plus
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* RIGHT: Visual Display (Desktop Focused) */}
+                    <div className="hidden lg:block lg:col-span-7 h-[600px] relative">
+                         {servicesList.map((service, index) => (
+                             <div 
+                                key={index}
+                                className={`absolute inset-0 transition-all duration-700 ease-in-out transform ${
+                                    activeService === index 
+                                    ? 'opacity-100 translate-x-0 scale-100' 
+                                    : 'opacity-0 translate-x-10 scale-95 pointer-events-none'
+                                }`}
+                             >
+                                 <div className="relative h-full w-full rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-brand-primary/30 group">
+                                     {/* Main Image */}
+                                     <div className="absolute inset-0 bg-brand-dark">
+                                         <img 
+                                            src={service.image} 
+                                            alt={service.title} 
+                                            className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-[2s]"
+                                         />
+                                     </div>
+                                     
+                                     {/* Overlay Content */}
+                                     <div className="absolute bottom-0 left-0 w-full p-10 bg-gradient-to-t from-black via-black/80 to-transparent">
+                                         <div className="flex items-end justify-between">
+                                             <div className="max-w-md">
+                                                 <div className="w-12 h-12 bg-brand-accent text-brand-dark rounded-full flex items-center justify-center mb-4">
+                                                     {service.icon}
+                                                 </div>
+                                                 <p className="text-lg text-gray-200 leading-relaxed border-l-2 border-brand-accent pl-4">
+                                                     {service.desc}
+                                                 </p>
+                                             </div>
+                                             <button onClick={onAction} className="bg-white/10 backdrop-blur hover:bg-brand-accent hover:text-brand-dark text-white border border-white/20 w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 group-hover:rotate-45">
+                                                 <ArrowUpRight className="w-8 h-8" />
+                                             </button>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+                         ))}
+                    </div>
+
+                </div>
+             </div>
+          </section>
+        );
+      };
+
+      // Process
+      const Process = () => {
+        return (
+          <section id="process" className="py-24 bg-brand-dark relative border-t border-brand-primary/10">
+             <div className="container mx-auto px-4 text-center max-w-4xl">
+                <h2 className="text-4xl font-display text-white uppercase mb-16">Votre jardin, en 3 étapes</h2>
+                
+                <div className="grid md:grid-cols-3 gap-8 relative">
+                   {/* Line connector */}
+                   <div className="hidden md:block absolute top-8 left-0 w-full h-0.5 bg-brand-primary/30 -z-10"></div>
+
+                   {[
+                      { icon: <Calendar />, title: "Rendez-vous", desc: "Visite technique gratuite" },
+                      { icon: <Calculator />, title: "Devis Fixe", desc: "Transparence totale" },
+                      { icon: <Star />, title: "Intervention", desc: "Résultat garanti" }
+                   ].map((step, i) => (
+                      <div key={i} className="bg-[#051a0a] border border-brand-primary/30 p-8 rounded-2xl hover:-translate-y-2 transition duration-300">
+                         <div className="w-16 h-16 bg-brand-primary rounded-full flex items-center justify-center text-white mx-auto mb-6 shadow-lg shadow-brand-primary/30">
+                            {step.icon}
+                         </div>
+                         <h3 className="text-xl font-bold text-white uppercase mb-2">{step.title}</h3>
+                         <p className="text-brand-text text-sm">{step.desc}</p>
+                      </div>
+                   ))}
+                </div>
+             </div>
+          </section>
+        );
+      };
+
+      // Footer
+      const Footer = ({ onAction }) => {
+        return (
+          <footer className="bg-black pt-20 pb-10 border-t border-brand-primary/30">
+            <div className="container mx-auto px-4">
+              <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-12">
+                 <div className="text-center md:text-left">
+                    <div className="text-4xl font-display text-white mb-2">ECO<span className="text-brand-primary">GARDEN</span></div>
+                    <p className="text-gray-500 text-sm">L'excellence au service de la nature.</p>
+                 </div>
+                 <div className="flex gap-4">
+                    <div onClick={onAction} className="w-12 h-12 rounded-full border border-gray-700 flex items-center justify-center text-gray-400 hover:bg-brand-primary hover:text-white hover:border-brand-primary transition cursor-pointer">IG</div>
+                    <div onClick={onAction} className="w-12 h-12 rounded-full border border-gray-700 flex items-center justify-center text-gray-400 hover:bg-brand-primary hover:text-white hover:border-brand-primary transition cursor-pointer">FB</div>
+                 </div>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-gray-900 pt-10 text-sm text-gray-400">
+                 <div>
+                    <h4 className="text-white font-bold uppercase mb-4">Services</h4>
+                    <ul className="space-y-2">
+                       <li className="hover:text-brand-accent cursor-pointer">Tonte</li>
+                       <li className="hover:text-brand-accent cursor-pointer">Taille</li>
+                       <li className="hover:text-brand-accent cursor-pointer">Création</li>
+                    </ul>
+                 </div>
+                 <div>
+                    <h4 className="text-white font-bold uppercase mb-4">Légal</h4>
+                    <ul className="space-y-2">
+                       <li className="hover:text-brand-accent cursor-pointer">Mentions Légales</li>
+                       <li className="hover:text-brand-accent cursor-pointer">CGV</li>
+                    </ul>
+                 </div>
+                 <div className="col-span-2 md:col-span-2 text-right flex flex-col items-end">
+                     <img src="gardener_expert.png" alt="Expert" className="w-16 h-16 rounded-full object-cover border-2 border-brand-primary mb-2 opacity-50 grayscale hover:grayscale-0 transition"/>
+                     <p className="text-xs">Designé par AlsaDuo Agency</p>
+                 </div>
+              </div>
+            </div>
+          </footer>
+        );
+      };
+
+      // App Structure
+      function App() {
+        const [showQuote, setShowQuote] = useState(false);
+        const [showInfo, setShowInfo] = useState(false);
+
+        const handleAction = (e) => {
+            if (e) e.preventDefault();
+            setShowInfo(true);
+        }
+
+        return (
+          <div className="min-h-screen font-sans selection:bg-brand-accent selection:text-brand-dark">
+            <Navbar onOpenQuote={() => setShowQuote(true)} onAction={handleAction} />
+            <main>
+              <Hero onOpenQuote={() => setShowQuote(true)} />
+              <Services onAction={handleAction} />
+              <Process />
+            </main>
+            <Footer onAction={handleAction} />
+
+            {/* Modals */}
+            <QuoteSimulator isOpen={showQuote} onClose={() => setShowQuote(false)} />
+            <InfoPopup isOpen={showInfo} onClose={() => setShowInfo(false)} />
+            
+            {/* Sticky Phone */}
+            <div onClick={handleAction} className="fixed bottom-6 right-6 z-40 bg-brand-light p-4 rounded-full shadow-[0_0_20px_rgba(34,197,94,0.6)] cursor-pointer hover:scale-110 transition animate-pulse-slow">
+               <Phone className="w-6 h-6 text-white" />
+            </div>
+          </div>
+        );
+      }
+
+      const rootElement = document.getElementById('root');
+      if (!rootElement) {
+        throw new Error("Could not find root element to mount to");
+      }
+
+      const root = createRoot(rootElement);
+      root.render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
